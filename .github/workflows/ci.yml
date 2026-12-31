@@ -1,0 +1,41 @@
+name: Check & Build
+
+on:
+  push:
+    branches:
+      - "main"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build & Bot Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production web bundle
+        run: npm run build
+
+      - name: Build standalone offline HTML
+        run: OFFLINE_ZIP=/tmp/The-Thirteenth-Toll-offline.zip npm run offline
+
+      - name: Run full bot & WebGL check in Chrome
+        env:
+          CI: "true"
+          CHROME: google-chrome
+        run: npm run check

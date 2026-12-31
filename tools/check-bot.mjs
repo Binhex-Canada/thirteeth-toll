@@ -55,11 +55,11 @@ function play(kind, seed) {
       const n = i / 60 | 0, code = codes[n % codes.length];
       if (i % 60 === 0) {
         if (n < 20) { key('keydown', code); point('pointermove', canvas, 200 + n * 45, 150 + (n * 97) % 400, 'mouse'); point('pointerdown', canvas, 200 + n * 45, 300, 'mouse', n % 3 ? 0 : 2); }
-        else { point('pointerdown', canvas, 300, 400, 'touch'); point('pointermove', canvas, 300 + 60 * Math.cos(n), 400 + 60 * Math.sin(n), 'touch'); point('pointerdown', $(['bS', 'bG', 'bD'][n % 3]), 0, 0, 'touch'); }
+        else { point('pointerdown', canvas, 300, 400, 'touch'); point('pointermove', canvas, 300 + 60 * Math.cos(n), 400 + 60 * Math.sin(n), 'touch'); point('pointerdown', $(['bS', 'bG', 'bD', 'bJ'][n % 4]), 0, 0, 'touch'); }
       }
       if (i % 60 === 45) {
         if (n < 20) { key('keyup', code); point('pointerup', canvas, 0, 0, 'mouse', n % 3 ? 0 : 2); }
-        else { point('pointerup', $(['bS', 'bG', 'bD'][n % 3]), 0, 0, 'touch'); point('pointerup', canvas, 0, 0, 'touch'); }
+        else { point('pointerup', $(['bS', 'bG', 'bD', 'bJ'][n % 4]), 0, 0, 'touch'); point('pointerup', canvas, 0, 0, 'touch'); }
       }
       if (i === 610 || i === 640) key('keydown', 'KeyP');
       if (i === 1510 || i === 1540) $(i === 1510 ? 'bP' : 'go').click();
@@ -113,8 +113,9 @@ async function extras() {
 
 async function browse(url, kind) {
   const profile = mkdtempSync(join(tmpdir(), 'toll-'));
+  const ciFlags = process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];
   const child = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-    '--window-size=1280,720', '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank']);
+    '--window-size=1280,720', '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', ...ciFlags, 'about:blank']);
   try {
     const port = await new Promise((ok, no) => {
       let text = '';
