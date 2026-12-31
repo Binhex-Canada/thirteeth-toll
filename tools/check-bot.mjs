@@ -1,14 +1,15 @@
-// Lets the bot play full runs in the original prototype and in the current code, with the same random
-// numbers, and checks that both play out identically. Needs Google Chrome; no extra packages.
+// Lets the bot play full runs, and a scripted player try the controls, and fails on any error or a run that
+// gets stuck. Runs repeat exactly: the random numbers are seeded. Needs Google Chrome; no extra packages.
 //   npm run check            (CHROME=/path/to/chrome to use another browser, SHOTS=dir to save pictures)
 //
 // Three kinds of run, for several seeds:
-//   title  the bot on the title screen, where it can't die, through all 13 tolls (so every law)
-//   watch  "Watch a bot play", with real damage, until the bot wins or is silenced
-//   hands  a scripted player using the keys, mouse, touch, pause and mute, for 40 seconds
-import { execFileSync, spawn } from 'node:child_process';
-import { createServer as http } from 'node:http';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+//   title   the bot on the title screen, where it can't die, through all 13 tolls (so every law)
+//   frozen  the same on the second clock
+//   watch   "Watch a bot play", with real damage, through both clocks until the bot wins or is silenced
+//   hands   a scripted player using the keys, mouse, touch, pause and mute, for 40 seconds; seed 3 on the ice
+// Then the parts that load when they're wanted: the tuning panel, the soft shading, and the boss's outline.
+import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer as vite } from 'vite';
@@ -17,23 +18,9 @@ const root = new URL('..', import.meta.url).pathname;
 const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const seeds = [1, 2, 3];
 
-// The prototype as first committed, with three.js 0.160.0 from node_modules instead of the CDN.
-const first = execFileSync('git', ['rev-list', '--max-parents=0', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-const original = execFileSync('git', ['show', `${first}:index.html`], { cwd: root, encoding: 'utf8' })
-  .replace('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', '/three.min.js');
-const three = readFileSync(join(root, 'node_modules/three/build/three.min.js'));
-const old = http((q, r) => {
-  const js = q.url === '/three.min.js';
-  r.setHeader('content-type', js ? 'text/javascript' : 'text/html');
-  r.end(js ? three : original);
-}).listen(0, '127.0.0.1');
-await new Promise(ok => old.once('listening', ok));
 const now = await vite({ root, logLevel: 'error', server: { host: '127.0.0.1', port: 0, hmr: false } });
 await now.listen();
-const urls = {
-  original: `http://127.0.0.1:${old.address().port}/`,
-  current: `http://127.0.0.1:${now.httpServer.address().port}/`,
-};
+const url = `http://127.0.0.1:${now.httpServer.address().port}/`;
 
 // Runs in the page before the game: seeded randomness and a clock that only moves with the game.
 function rig() {
@@ -63,6 +50,7 @@ function play(kind, seed) {
   if (kind === 'hands') {
     const codes = ['KeyW', 'KeyD', 'KeyS', 'KeyA', 'ArrowUp', 'ArrowLeft', 'Space', 'KeyJ', 'KeyK', 'ShiftLeft'];
     $('go').click();
+    if (seed === 3) g.clock(2);
     for (let i = 0; i < 40 * 60; i++) {
       const n = i / 60 | 0, code = codes[n % codes.length];
       if (i % 60 === 0) {
@@ -85,22 +73,45 @@ function play(kind, seed) {
     return { end: 'played by hand', log };
   }
   if (kind === 'watch') g.start(true);
-  else g.toll(14);                     // on the title screen, past the last toll means a clean restart
+  else g.clock(kind === 'frozen' ? 2 : 1);
   let end = 'time ran out', top = 0;
-  for (let i = 1; i <= 13 * 15 * 60 * 4; i++) {
+  for (let i = 1; i <= 2 * 13 * 15 * 60 * 4; i++) {
     g.step(1 / 60 - 1e-9);
     window.clock += 1000 / 60;
     if (i % 20 === 0) g.draw();
     const s = g.s;
-    if (kind === 'watch' && s.over) { end = 'silenced at toll ' + s.toll; log.push(JSON.stringify(s)); break; }
-    if (s.toll < top) { end = kind === 'watch' ? 'won' : 'through all 13'; break; }
-    top = s.toll;
+    if (kind === 'watch' && s.over) { end = `silenced at toll ${s.toll} of clock ${s.clock}`; log.push(JSON.stringify(s)); break; }
+    const far = (s.clock - 1) * 13 + s.toll;
+    if (far < top) { end = kind === 'watch' ? 'won' : 'through all 13'; break; }
+    top = far;
     if (i % 60 === 0) log.push(JSON.stringify(s));
   }
   return { end, log };
 }
 
-async function browse(url, name) {
+// The tuning panel, and every extra in the picture, on and off again
+async function extras() {
+  const g = window.game, until = async f => { for (let i = 0; i < 200; i++) { if (f()) return; await new Promise(ok => setTimeout(ok, 25)); } throw new Error('gave up waiting for ' + f); };
+  const key = on => on.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyT', bubbles: true }));
+  const shown = () => { const p = document.querySelector('.lil-gui.root'); return !!p && getComputedStyle(p).display !== 'none'; };
+  const $ = id => document.getElementById(id);
+  $('ab').click();
+  if (!$('about').open || !/^Version \d/.test($('abv').textContent) || !/^Made by \w/.test($('abm').textContent)) throw new Error('the About box is wrong');
+  $('abx').click();
+  g.start(true); g.toll(4); g.step(2);      // toll 4 brings a boss
+  key(document.body); await until(shown);
+  const usual = { ...g.tune };
+  Object.assign(g.tune, { shade: true, foes: 1.5, foeSpeed: 2 });
+  for (let i = 0; i < 20; i++) { g.step(.1); g.draw(); await new Promise(ok => setTimeout(ok, 25)); }
+  Object.assign(g.tune, { shade: false, glow: 0, outline: false });
+  g.step(.5); g.draw();
+  [...document.querySelectorAll('.lil-gui button')].find(b => b.textContent === 'Back to normal').click();
+  for (const k in usual) if (g.tune[k] !== usual[k]) throw new Error('Back to normal left ' + k + ' at ' + g.tune[k]);
+  key(document.body); await until(() => !shown());
+  g.step(1); g.draw();
+}
+
+async function browse(url, kind) {
   const profile = mkdtempSync(join(tmpdir(), 'toll-'));
   const child = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--window-size=1280,720', '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', 'about:blank']);
@@ -130,7 +141,7 @@ async function browse(url, name) {
     });
     const run = async code => {
       const r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true });
-      if (r.exceptionDetails) throw new Error(`${name}: ${r.exceptionDetails.exception?.description}`);
+      if (r.exceptionDetails) throw new Error(`${kind}: ${r.exceptionDetails.exception?.description}`);
       return r.result.value;
     };
     await send('Runtime.enable');
@@ -138,7 +149,7 @@ async function browse(url, name) {
     await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${rig})()` });
 
     const results = {};
-    for (const kind of ['title', 'watch', 'hands']) for (const seed of seeds) {
+    for (const seed of seeds) {
       await send('Page.navigate', { url });
       await run(`new Promise((ok, no) => { const t = Date.now(), i = setInterval(() => {
         if (window.game) { clearInterval(i); game.freeze(); ok(); }
@@ -146,10 +157,14 @@ async function browse(url, name) {
       results[`${kind} ${seed}`] = await run(`(${play})('${kind}', ${seed})`);
       if (process.env.SHOTS && seed === 1) {
         mkdirSync(process.env.SHOTS, { recursive: true });
-        await run(`document.fonts.ready.then(() => { game.toll(${kind === 'title' ? 13 : 1}); game.step(4); game.draw() })`);
+        await run(`document.fonts.ready.then(() => { game.toll(${kind === 'hands' ? 1 : 13}); game.step(4); game.draw() })`);
         const shot = await send('Page.captureScreenshot', { format: 'png' });
-        writeFileSync(join(process.env.SHOTS, `${name}-${kind}.png`), Buffer.from(shot.data, 'base64'));
+        writeFileSync(join(process.env.SHOTS, `game-${kind}.png`), Buffer.from(shot.data, 'base64'));
       }
+    }
+    if (kind === 'title') {
+      await run(`(${extras})()`);
+      console.log('ok   extras: the About box, the tuning panel, soft shading and outlines');
     }
     ws.close();
     return { results, errors };
@@ -163,30 +178,25 @@ async function browse(url, name) {
 
 let bad = 0;
 try {
-  // Wait for both, so neither browser is left open if the other fails.
-  const both = await Promise.allSettled([browse(urls.original, 'original'), browse(urls.current, 'current')]);
-  for (const r of both) if (r.status === 'rejected') throw r.reason;
-  const [a, b] = both.map(r => r.value);
-  for (const e of [...a.errors.map(e => 'original: ' + e), ...b.errors.map(e => 'current: ' + e)]) { bad++; console.log('Page error,', e); }
-  for (const key of Object.keys(a.results)) {
-    const x = a.results[key], y = b.results[key], n = Math.max(x.log.length, y.log.length);
-    let same = x.end === y.end;
-    for (let i = 0; i < n; i++) if (x.log[i] !== y.log[i]) {
-      same = false;
-      console.log(`${key}: differs at ${i + 1} s\n  original ${x.log[i]}\n  current  ${y.log[i]}`);
-      break;
-    }
-    const s = JSON.parse(y.log.at(-1));
-    const full = !key.startsWith('title') || y.end === 'through all 13';
-    if (!same || !full) bad++;
-    console.log(`${same && full ? 'ok  ' : 'FAIL'} ${key}: ${y.end}, ${y.log.length} s, score ${s.score}, kills ${s.kills}${same ? ', same as the original' : ''}`);
+  // One browser for each kind, all at once
+  const runs = await Promise.all(['title', 'frozen', 'watch', 'hands'].map(kind => browse(url, kind)));
+  const results = Object.assign({}, ...runs.map(r => r.results)), errors = runs.flatMap(r => r.errors);
+  for (const e of errors) { bad++; console.log('Page error,', e); }
+  let wins = 0, falls = 0;
+  for (const [key, { end, log }] of Object.entries(results)) {
+    const s = JSON.parse(log.at(-1)), ok = end !== 'time ran out' && Number.isFinite(s.x) && Number.isFinite(s.score);
+    if (end === 'won') wins++;
+    if (end === 'won' || /clock 2/.test(end)) falls++;
+    if (!ok) bad++;
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${key}: ${end}, ${log.length} s, score ${s.score}, kills ${s.kills}`);
   }
+  if (!falls) { bad++; console.log(`FAIL the bot didn't beat the first clock in any of its ${seeds.length} runs`); }
+  console.log(`The bot won ${wins} of ${seeds.length} full runs`);
 } catch (e) {
   bad++;
   console.log(e.message);
 } finally {
   await now.close();
-  old.close();
 }
 console.log(bad ? 'Bot check FAILED' : 'Bot check passed');
 process.exit(bad ? 1 : 0);

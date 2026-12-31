@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Outer brass bezel & crimson inner ring -->
+  <circle cx="32" cy="32" r="30" fill="#2a0f1f" stroke="#e3b062" stroke-width="4"/>
+  <circle cx="32" cy="32" r="25.5" fill="#3a172b" stroke="#a63c52" stroke-width="2.5"/>
+  <!-- Cardinal brass hour ticks (clean at 16px & 32px) -->
+  <g fill="#e3b062">
+    <rect x="30.2" y="8.5" width="3.6" height="6" rx="1"/>
+    <rect x="30.2" y="49.5" width="3.6" height="6" rx="1"/>
+    <rect x="8.5" y="30.2" width="6" height="3.6" rx="1"/>
+    <rect x="49.5" y="30.2" width="6" height="3.6" rx="1"/>
+    <!-- 1 o'clock / 13th toll highlight tick -->
+    <rect x="41.5" y="11" width="3.4" height="6" rx="1" transform="rotate(30 43.2 14)" fill="#c4f6ff"/>
+  </g>
+  <!-- Sweeping brass clock hand pointing to the 13th toll -->
+  <polygon points="29.6,33 34.4,33 41,16.8" fill="#ffe29a" stroke="#2a0f1f" stroke-width="1" stroke-linejoin="round"/>
+  <!-- Center hub with plasma-cyan core -->
+  <circle cx="32" cy="32" r="4.8" fill="#e3b062" stroke="#2a0f1f" stroke-width="1.2"/>
+  <circle cx="32" cy="32" r="2.2" fill="#c4f6ff"/>
+  <!-- Bold XIII numeral along lower dial -->
+  <text x="32" y="48.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="14.5" letter-spacing="0.5" fill="#fff1dc" stroke="#2a0f1f" stroke-width="2.6" paint-order="stroke">XIII</text>
+</svg>

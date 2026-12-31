@@ -3,15 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>The Thirteenth Toll</title>
-<meta name="claude:search" content="A chaotic 3D hack and slash arena game made with Three.js. You fight clockwork knights with a plasma sword and a hand cannon on a giant floating clock face, and every toll of the bell changes the rules. Dark plum stone, brass and a burning sunset sky. Works with touch, or keyboard and mouse. Action, brawler, survival arena.">
+<meta name="description" content="A chaotic 3D hack and slash arena game made with Three.js. You fight clockwork knights with a plasma sword and a hand cannon on a giant floating clock face, and every toll of the bell changes the rules. Dark plum stone, brass and a burning sunset sky. Works with touch, or keyboard and mouse. Action, brawler, survival arena.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Saira+Condensed:wght@500;700&display=swap">
+<meta name="theme-color" content="#2a0f1f">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
+@font-face{font-family:"Pirata One";src:url(/src/fonts/pirata-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Saira Condensed";font-weight:500;src:url(/src/fonts/saira-condensed-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Saira Condensed";font-weight:700;src:url(/src/fonts/saira-condensed-700.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--sky:#e2875a;--plum:#2a0f1f;--brass:#e3b062;--cream:#fff1dc;--red:#e8402c;--blade:#c4f6ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--sky);color:var(--cream);font:500 17px/1.4 "Saira Condensed","Arial Narrow",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+body>canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 h1,h2,.law b,.key{font-family:"Pirata One",Georgia,serif;font-weight:400}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
 button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
@@ -21,6 +28,7 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
 </head>
 <body>
 <style>
+#veil{position:fixed;inset:0;background:#eef8ff;opacity:0;pointer-events:none}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 0 #2a0f1f}
 .top{position:absolute;left:14px;right:14px;top:12px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start}
 .bar{height:16px;background:#2a0f1fcc;border:2px solid var(--brass);border-radius:3px;overflow:hidden;max-width:300px}
@@ -48,9 +56,11 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
 .pad button.dn{background:var(--brass);color:var(--plum)}
 #bS{width:104px;height:104px;right:0;bottom:0;font-size:22px}
 #bG{width:80px;height:80px;right:6px;bottom:116px}
-#bD{width:80px;height:80px;right:116px;bottom:12px}
+#bD{width:76px;height:76px;right:116px;bottom:8px}
+#bJ{width:76px;height:76px;right:100px;bottom:98px}
 @media (hover:hover) and (pointer:fine){.pad{display:none}}
 </style>
+<div id="veil"></div>
 <div id="hud" hidden>
   <div id="hurt"></div>
   <div class="top">
@@ -61,7 +71,7 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
   <div class="sys"><button id="bP">Pause</button><button id="bM">Mute</button></div>
   <div id="ban"><h2></h2><p></p></div>
   <div id="stick"><i></i></div>
-  <div class="pad"><button id="bG">Gun</button><button id="bD">Dash</button><button id="bS">Sword</button></div>
+  <div class="pad"><button id="bG">Gun</button><button id="bJ">Jump</button><button id="bD">Dash</button><button id="bS">Sword</button></div>
 </div>
 
 <style>
@@ -71,25 +81,70 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
 #menu p{margin:12px 0;font-size:18px;max-width:52ch}
 #menu ul{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:4px}
 #menu li b{color:var(--brass)}
+#menu #kept{margin:14px 0 0;font-size:16px}
 .act{display:flex;gap:10px;flex-wrap:wrap}
 .act button{min-height:54px;padding:8px 24px;border-radius:4px;font-size:21px;font-weight:700}
 #go{background:var(--red);flex:1 1 180px}
-#bot{background:none;box-shadow:inset 0 0 0 2px var(--brass)}
+#bot,#alt{background:none;box-shadow:inset 0 0 0 2px var(--brass)}
+#ab{position:fixed;right:14px;top:14px;min-height:44px;padding:6px 18px;border-radius:4px;background:#2a0f1fb0;font-weight:700}
+#about,#lic{max-width:min(380px,calc(100vw - 32px));padding:26px 30px;border:2px solid var(--brass);border-radius:6px;background:var(--plum);color:var(--cream);text-align:center}
+#lic{max-width:min(540px,calc(100vw - 32px));text-align:left}
+#about::backdrop,#lic::backdrop{background:#2a0f1fa0}
+#about h2,#lic h2{margin:0 0 10px;font-size:40px;line-height:1}
+#lic h2{font-size:32px;text-align:center}
+#about p{margin:2px 0;font-size:19px}
+#about button,#lic button{margin-top:18px;min-height:46px;padding:6px 26px;border-radius:4px;background:var(--red);font-size:18px;font-weight:700}
+#about .link{background:none;margin-top:8px;min-height:36px;padding:4px 10px;font-size:15px;font-weight:700;color:var(--brass);text-decoration:underline}
+#lic pre{margin:10px 0 0;padding:12px 14px;max-height:52vh;overflow:auto;white-space:pre-wrap;font:500 14px/1.45 "Saira Condensed","Arial Narrow",sans-serif;background:#1a0913;border:1px solid #e3b06255;border-radius:4px;color:var(--cream);user-select:text;-webkit-user-select:text}
+#lic .foot{text-align:center}
 .desk{display:none}
 @media (hover:hover) and (pointer:fine){.desk{display:block}.tch{display:none}}
 </style>
-<div id="menu"><div>
+<div id="menu"><button id="ab">About</button><div>
   <h1 id="mt">The Thirteenth Toll</h1>
   <p id="mp">In 1113 the monks sealed a star inside a bell. Each time it rings, the laws of the world change. Survive to the thirteenth.</p>
   <ul id="how">
     <li><b>Sword</b> hits load your gun, and swat bolts back.</li>
     <li><b>Gun</b> kills drop embers that heal you.</li>
-    <li><b>Dash</b> through the great clock hand, or ride out the hit.</li>
+    <li><b>Jump</b> over the great clock hand and shockwaves, or <b>Dash</b> through trouble.</li>
     <li class="tch">Drag anywhere on the left to move. Hold a button to keep attacking.</li>
-    <li class="desk">WASD to move, mouse to aim. Left click sword, right click gun, Space to dash.</li>
+    <li class="desk">WASD to move, mouse to aim. Left click sword, right click gun, Space to jump, Shift to dash.</li>
   </ul>
-  <div class="act"><button id="go">Ring the bell</button><button id="bot">Watch a bot play</button></div>
+  <div class="act"><button id="go">Ring the bell</button><button id="alt" hidden></button><button id="bot">Watch a bot play</button></div>
+  <p id="kept">Progress is saved in this browser. Clearing cookies erases it.</p>
 </div></div>
+
+<dialog id="about" aria-labelledby="abt">
+  <h2 id="abt">The Thirteenth Toll</h2>
+  <p id="abv"></p>
+  <p id="abm"></p>
+  <p style="margin-top:10px;font-size:15px;opacity:.8">Anonymous play counts only. No cookies or personal data.</p>
+  <div><button id="abl" class="link" type="button">MIT License &amp; Notices</button></div>
+  <button id="abx" type="button">Close</button>
+</dialog>
+
+<dialog id="lic" aria-labelledby="lict">
+  <h2 id="lict">License &amp; Notices</h2>
+  <pre id="licb">MIT License
+Copyright (c) 2026 Binhex-Canada
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------
+Third-Party Notices
+
+- Three.js (0.188.0) - MIT License (https://threejs.org)
+- postprocessing (6.39.7) - Zlib License (https://github.com/pmndrs/postprocessing)
+- three.quarks (0.18.0) - MIT License (https://github.com/Alchemist0823/three.quarks)
+- Howler.js (2.2.4) - MIT License (https://howlerjs.com)
+- Pirata One font - SIL Open Font License 1.1
+- Saira Condensed font - SIL Open Font License 1.1</pre>
+  <div class="foot"><button id="licx" type="button">Close</button></div>
+</dialog>
 
 <script type="module" src="/src/main.js"></script>
 </body>
