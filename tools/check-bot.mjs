@@ -175,7 +175,7 @@ async function browse(url, kind) {
     const gone = new Promise(ok => child.once('exit', ok));
     child.kill();
     await gone;
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 }); } catch {}
   }
 }
 
