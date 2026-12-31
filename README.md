@@ -10,25 +10,29 @@ on to the next.
   <img src="docs/frozen-clock.jpg" width="32%" alt="The Frozen Clock">
 </p>
 
-## Play or Download
+## Play it (no install needed)
 
-- **Download & play offline (no install needed):** Grab **`The-Thirteenth-Toll-v0.1.2-offline.zip`** from [Releases](../../releases), unzip it, and double-click **`The Thirteenth Toll.html`** in any modern browser on Mac, Windows, or Linux.
+Download **`The-Thirteenth-Toll-v0.1.2-offline.zip`** from [Releases](../../releases/latest), unzip it, and
+double-click **`The Thirteenth Toll.html`**. Everything (code, styles, and fonts) is packed into that single HTML
+file, so it opens and plays straight from your computer in any modern browser on Mac, Windows, or Linux.
 
-## Build from source
+## Run or build from source
 
-On a Mac, double-click `Play 13.command`. It starts the latest version and opens it in your browser; close its
-window to stop.
+If you cloned or downloaded the **source repository** instead of the release zip, don't double-click `index.html`
+directly—browsers block unbundled JavaScript modules (`src/*.js`) when opened from disk (`file://`), so you'll only
+see a blank page. Start the local server instead:
 
-You need [Node.js](https://nodejs.org) 22.12 or newer.
+- **macOS shortcut:** Double-click `Play 13.command` (starts the local server and opens the game in your browser; close the Terminal window to stop).
+- **Command line** (requires [Node.js](https://nodejs.org) 22.12 or newer):
 
-    npm install
-    npm run dev        # play at the address it prints; reloads as you edit
-    npm run build      # make the finished web build in dist/
-    npm run pack       # build and zip dist/ into ~/Downloads for web hosting
-    npm run offline    # build the single-file offline HTML zip into ~/Downloads
-    npm run preview    # play the finished build
-    npm run check      # test: see below
-    npm run models     # shrink 3D models: see models/README.md
+      npm install
+      npm run dev        # start local dev server with live reload
+      npm run build      # build the web bundle into dist/
+      npm run pack       # build and zip dist/ into ~/Downloads for web hosting
+      npm run offline    # build the single-file offline HTML zip into ~/Downloads
+      npm run preview    # serve the production dist/ build locally
+      npm run check      # run automated bot & input tests in Chrome
+      npm run models     # shrink 3D models (see models/README.md)
 
 ## Controls
 
