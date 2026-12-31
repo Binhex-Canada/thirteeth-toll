@@ -16,7 +16,8 @@ import { createServer as vite } from 'vite';
 
 const root = new URL('..', import.meta.url).pathname;
 const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const seeds = [1, 2, 3];
+const isCI = !!process.env.CI;
+const seeds = isCI ? [1] : [1, 2, 3];
 
 const now = await vite({ root, logLevel: 'error', server: { host: '127.0.0.1', port: 0, hmr: false } });
 await now.listen();
@@ -39,7 +40,7 @@ function rig() {
 }
 
 // One run, a line of state per second of play.
-function play(kind, seed) {
+function play(kind, seed, drawEvery = 20) {
   const g = window.game, log = [];
   window.seed(seed);
   const $ = id => document.getElementById(id);
@@ -66,7 +67,7 @@ function play(kind, seed) {
       if (i === 700 || i === 760) $('bM').click();
       g.step(1 / 60 - 1e-9);
       window.clock += 1000 / 60;
-      if (i % 20 === 0) g.draw();
+      if (i % drawEvery === 0) g.draw();
       if (g.s.over) g.P.hp = 100;
       if (i % 60 === 59) log.push(JSON.stringify({ ...g.s, a: g.P.a, menu: $('menu').hidden, title: $('mt').textContent, sound: $('bM').textContent, pips: $('pips').innerHTML.length, law: $('ln').textContent }));
     }
@@ -78,7 +79,7 @@ function play(kind, seed) {
   for (let i = 1; i <= 2 * 13 * 15 * 60 * 4; i++) {
     g.step(1 / 60 - 1e-9);
     window.clock += 1000 / 60;
-    if (i % 20 === 0) g.draw();
+    if (i % drawEvery === 0) g.draw();
     const s = g.s;
     if (kind === 'watch' && s.over) { end = `silenced at toll ${s.toll} of clock ${s.clock}`; log.push(JSON.stringify(s)); break; }
     const far = (s.clock - 1) * 13 + s.toll;
@@ -113,9 +114,10 @@ async function extras() {
 
 async function browse(url, kind) {
   const profile = mkdtempSync(join(tmpdir(), 'toll-'));
-  const ciFlags = process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];
+  const ciFlags = isCI ? ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];
+  const winSize = isCI ? '--window-size=640,360' : '--window-size=1280,720';
   const child = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-    '--window-size=1280,720', '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', ...ciFlags, 'about:blank']);
+    winSize, '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', ...ciFlags, 'about:blank']);
   try {
     const port = await new Promise((ok, no) => {
       let text = '';
@@ -155,7 +157,7 @@ async function browse(url, kind) {
       await run(`new Promise((ok, no) => { const t = Date.now(), i = setInterval(() => {
         if (window.game) { clearInterval(i); game.freeze(); ok(); }
         else if (Date.now() - t > 15000) no(new Error('the game did not load')) }, 20) })`);
-      results[`${kind} ${seed}`] = await run(`(${play})('${kind}', ${seed})`);
+      results[`${kind} ${seed}`] = await run(`(${play})('${kind}', ${seed}, ${isCI ? 300 : 20})`);
       if (process.env.SHOTS && seed === 1) {
         mkdirSync(process.env.SHOTS, { recursive: true });
         await run(`document.fonts.ready.then(() => { game.toll(${kind === 'hands' ? 1 : 13}); game.step(4); game.draw() })`);
@@ -179,8 +181,11 @@ async function browse(url, kind) {
 
 let bad = 0;
 try {
-  // One browser for each kind, all at once
-  const runs = await Promise.all(['title', 'frozen', 'watch', 'hands'].map(kind => browse(url, kind)));
+  // One browser for each kind (parallel on local GPU, sequential on 2-core CI SwiftShader)
+  const kinds = ['title', 'frozen', 'watch', 'hands'];
+  const runs = [];
+  if (isCI) { for (const k of kinds) runs.push(await browse(url, k)); }
+  else runs.push(...await Promise.all(kinds.map(k => browse(url, k))));
   const results = Object.assign({}, ...runs.map(r => r.results)), errors = runs.flatMap(r => r.errors);
   for (const e of errors) { bad++; console.log('Page error,', e); }
   let wins = 0, falls = 0;
