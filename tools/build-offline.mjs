@@ -1,4 +1,4 @@
-// Builds a single self-contained `The Thirteenth Toll.html` (JS + CSS + fonts + favicon inlined)
+// Builds a single self-contained `index.html` (JS + CSS + fonts + favicon inlined)
 // that anyone can double-click straight from disk (`file://`) offline with no server or install,
 // and packs it with LICENSE.txt into ~/Downloads/The-Thirteenth-Toll-v<version>-offline.zip.
 
@@ -78,12 +78,12 @@ html = html.replace(
 
 const stageDir = join(tmpOut, 'package');
 mkdirSync(stageDir, { recursive: true });
-const outHtmlPath = join(stageDir, 'The Thirteenth Toll.html');
+const outHtmlPath = join(stageDir, 'index.html');
 writeFileSync(outHtmlPath, html, 'utf8');
 writeFileSync(join(stageDir, 'LICENSE.txt'), readFileSync(join(root, 'public', 'LICENSE.txt'), 'utf8'), 'utf8');
 
 const zipOut = process.env.OFFLINE_ZIP || join(homedir(), 'Downloads', `The-Thirteenth-Toll-v${version}-offline.zip`);
 rmSync(zipOut, { force: true });
-execFileSync('zip', ['-r', '-q', zipOut, 'The Thirteenth Toll.html', 'LICENSE.txt'], { cwd: stageDir, stdio: 'inherit' });
+execFileSync('zip', ['-r', '-q', zipOut, 'index.html', 'LICENSE.txt'], { cwd: stageDir, stdio: 'inherit' });
 
 console.log(`Built standalone HTML (${(Buffer.byteLength(html) / 1024).toFixed(1)} KB) -> ${zipOut}`);
