@@ -118,7 +118,8 @@ function arrival(){
 export function spawn(kind){
   const k=KIND[kind];let a=rnd(0,2*PI),r=rnd(6,20);if(hypot(sin(a)*r-G.P.x,cos(a)*r-G.P.z)<6)a+=PI;
   const c=CLOCKS[G.clock],gilt=!k.boss&&(c.fire?G.toll>=3&&random()<.12:G.toll>=5&&random()<.08);
-  const pal=gilt?GILT:k.boss?PAINT[0]:(c.fire&&kind!=='cinder'&&kind!=='pyromancer'?CHAR:c.ice&&kind!=='skater'?RIME:PAINT)[random()*PAINT.length|0];
+  const list=c.fire&&kind!=='cinder'&&kind!=='pyromancer'?CHAR:c.ice&&kind!=='skater'?RIME:PAINT;
+  const pal=gilt?GILT:k.boss?PAINT[0]:list[random()*list.length|0];
   G.foes.push({kind,k,id:random(),x:sin(a)*r,z:cos(a)*r,y:16,vy:-6,kx:0,kz:0,a:0,hp:k.hp*(gilt?2.5:1),pts:k.pts*(gilt?3:1),shield:k.shield||0,gilt,
     paint:pal,size:gilt?1.25:k.boss?1:rnd(.92,1.08),st:'walk',atk:'',t:rnd(.2,1),flash:0,spin:0,lean:0,handT:0,walk:random()*6,side:random()<.5?-1:1});
 }
