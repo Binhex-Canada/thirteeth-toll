@@ -4,6 +4,7 @@ import {max, random, rnd} from './util.js';
 import {G} from './state.js';
 
 let ac=null,out=null,mute=false,noise;
+try{mute=localStorage.getItem('toll-mute')==='1'}catch{}
 export function audio(){load();if(ac){ac.resume();return}try{ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=mute?0:.5;out.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1}catch{ac=null}}
 function tone(f,f2,t,v,type='sine',at=0){if(!ac||G.attract)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(max(20,f2),n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(out);o.start(n);o.stop(n+t)}
 function hiss(f,f2,t,v,q=1){if(!ac||G.attract)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime;s.buffer=noise;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,n);b.frequency.exponentialRampToValueAtTime(f2,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);s.connect(b).connect(g).connect(out);s.start(n,random()*.4);s.stop(n+t)}
@@ -29,4 +30,5 @@ async function load(){
 /* Music plays during a run, and waits while it's paused */
 export function stepMusic(){if(!music)return;const on=!G.attract&&!G.paused;if(on!==music.playing())on?music.state()==='loaded'&&music.play():music.pause()}
 /* Turns the sound off or on; returns whether it is now muted */
-export function toggleMute(){mute=!mute;player?.mute(mute);if(out)out.gain.value=mute?0:.5;return mute}
+export const isMuted=()=>mute;
+export function toggleMute(){mute=!mute;try{localStorage.setItem('toll-mute',mute?'1':'0')}catch{}player?.mute(mute);if(out)out.gain.value=mute?0:.5;return mute}

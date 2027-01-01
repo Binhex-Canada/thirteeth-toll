@@ -12,7 +12,7 @@ on to the next.
 
 ## Play it (no install needed)
 
-Download **`The-Thirteenth-Toll-v0.1.3.1-offline.zip`** from [Releases](../../releases/latest), unzip it, and
+Download **`The-Thirteenth-Toll-v0.4.0-offline.zip`** from [Releases](../../releases/latest), unzip it, and
 double-click **`index.html`**. Everything (code, styles, and fonts) is packed into that single HTML
 file, so it opens and plays straight from your computer in any modern browser on Mac, Windows, or Linux.
 

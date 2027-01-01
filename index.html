@@ -31,12 +31,15 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
 #veil{position:fixed;inset:0;background:#eef8ff;opacity:0;pointer-events:none}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 0 #2a0f1f}
 .top{position:absolute;left:14px;right:14px;top:12px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start}
-.bar{height:16px;background:#2a0f1fcc;border:2px solid var(--brass);border-radius:3px;overflow:hidden;max-width:300px}
+.lbl{display:flex;align-items:center;gap:8px}
+.lbl>span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);min-width:34px}
+.bar{flex:1;height:16px;background:#2a0f1fcc;border:2px solid var(--brass);border-radius:3px;overflow:hidden;max-width:260px}
 .bar i{display:block;height:100%;background:var(--red);transform-origin:left}
-#pips{display:flex;gap:4px;margin-top:6px}
+#pips{display:flex;gap:4px}
 #pips i{width:14px;height:14px;transform:rotate(45deg) scale(.75);background:#2a0f1fcc;border:2px solid var(--brass)}
 #pips i.on{background:var(--blade)}
 .score{text-align:right;font-weight:700;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.score .slbl{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);line-height:1;margin-bottom:2px}
 .score small{display:block;font-size:18px;color:var(--brass);min-height:22px}
 .law{position:absolute;left:14px;right:92px;top:62px;line-height:1.1}
 .law b{display:block;font-size:30px}
@@ -64,8 +67,11 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
 <div id="hud" hidden>
   <div id="hurt"></div>
   <div class="top">
-    <div><div class="bar" role="img" aria-label="Health"><i id="hp"></i></div><div id="pips" aria-label="Shots"></div></div>
-    <div class="score"><span id="sc">0</span><small id="mu"></small></div>
+    <div style="display:grid;gap:5px">
+      <div class="lbl"><span>HP</span><div class="bar" role="img" aria-label="Health"><i id="hp"></i></div></div>
+      <div class="lbl"><span>Shots</span><div id="pips" aria-label="Shots"></div></div>
+    </div>
+    <div class="score"><span class="slbl">Score</span><span id="sc">0</span><small id="mu"></small></div>
   </div>
   <div class="law"><b id="ln"></b><span id="lt"></span></div>
   <div class="sys"><button id="bP">Pause</button><button id="bM">Mute</button></div>
@@ -85,8 +91,9 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
 .act{display:flex;gap:10px;flex-wrap:wrap}
 .act button{min-height:54px;padding:8px 24px;border-radius:4px;font-size:21px;font-weight:700}
 #go{background:var(--red);flex:1 1 180px}
-#bot,#alt{background:none;box-shadow:inset 0 0 0 2px var(--brass)}
-#ab{position:fixed;right:14px;top:14px;min-height:44px;padding:6px 18px;border-radius:4px;background:#2a0f1fb0;font-weight:700}
+#bot,#alt,#rst,#ttl{background:none;box-shadow:inset 0 0 0 2px var(--brass)}
+.menu-top{position:fixed;right:14px;top:14px;display:flex;gap:8px}
+.menu-top button{min-height:44px;padding:6px 18px;border-radius:4px;background:#2a0f1fb0;font-weight:700}
 #about,#lic{max-width:min(380px,calc(100vw - 32px));padding:26px 30px;border:2px solid var(--brass);border-radius:6px;background:var(--plum);color:var(--cream);text-align:center}
 #lic{max-width:min(540px,calc(100vw - 32px));text-align:left}
 #about::backdrop,#lic::backdrop{background:#2a0f1fa0}
@@ -101,7 +108,7 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
 .desk{display:none}
 @media (hover:hover) and (pointer:fine){.desk{display:block}.tch{display:none}}
 </style>
-<div id="menu"><button id="ab">About</button><div>
+<div id="menu"><div class="menu-top"><button id="bM2" type="button">Mute</button><button id="ab" type="button">About</button></div><div>
   <h1 id="mt">The Thirteenth Toll</h1>
   <p id="mp">In 1113 the monks sealed a star inside a bell. Each time it rings, the laws of the world change. Survive to the thirteenth.</p>
   <ul id="how">
@@ -111,7 +118,7 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
     <li class="tch">Drag anywhere on the left to move. Hold a button to keep attacking.</li>
     <li class="desk">WASD to move, mouse to aim. Left click sword, right click gun, Space to jump, Shift to dash.</li>
   </ul>
-  <div class="act"><button id="go">Ring the bell</button><button id="alt" hidden></button><button id="bot">Watch a bot play</button></div>
+  <div class="act"><button id="go">Ring the bell</button><button id="rst" hidden>Restart</button><button id="ttl" hidden>Title</button><button id="alt" hidden></button><button id="bot">Watch a bot play</button></div>
   <p id="kept">Progress is saved in this browser. Clearing cookies erases it.</p>
 </div></div>
 
@@ -124,7 +131,7 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
     <a class="link" href="https://github.com/Binhex-Canada/thirteeth-toll" target="_blank" rel="noopener noreferrer">GitHub</a>
     <button id="abl" class="link" type="button">MIT License &amp; Notices</button>
   </div>
-  <button id="abx" type="button">Close</button>
+  <button id="abx" type="button" autofocus>Close</button>
 </dialog>
 
 <dialog id="lic" aria-labelledby="lict">

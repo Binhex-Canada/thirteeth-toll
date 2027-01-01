@@ -4,11 +4,11 @@ import {$, min, hypot, atan2} from './util.js';
 import {G} from './state.js';
 import {ren, cam, V} from './world.js';
 import {bot} from './bot.js';
-import {pause} from './ui.js';
+import {pause, flipMute} from './ui.js';
 
 export const inp={dir:0,mag:0,aim:null,s:false,g:false,d:false,j:false},keys={},btn={};let mouse=null,stick=null;
 export const typing=e=>$('about').open||$('lic').open||!!e.target.matches?.('input:not([type=checkbox])');     // into the tuning panel, or reading About/License
-addEventListener('keydown',e=>{if(typing(e))return;if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter')&&!$('menu').hidden)return;keys[e.code]=1;if(/Space|Arrow/.test(e.code))e.preventDefault();if(e.code==='KeyP'||e.code==='Escape')pause()});
+addEventListener('keydown',e=>{if(typing(e))return;if(e.target.tagName==='BUTTON'&&(e.code==='Space'||e.code==='Enter')&&!$('menu').hidden)return;keys[e.code]=1;if(/Space|Arrow/.test(e.code))e.preventDefault();if(e.code==='KeyP'||e.code==='Escape')pause();if(e.code==='KeyM'&&!e.repeat&&!e.metaKey&&!e.ctrlKey)flipMute()});
 addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0;for(const k in btn)btn[k]=0});
 addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if($('menu').hidden)e.preventDefault()},{passive:false});
