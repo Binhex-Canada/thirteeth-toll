@@ -19,7 +19,7 @@ let best=0;try{const v=Number(localStorage.getItem('toll-best'));if(Number.isFin
 let far=1;try{const v=Number(localStorage.getItem('toll-clock'));if(Number.isFinite(v))far=clamp(Math.floor(v),1,CLOCKS.length-1)}catch{}
 export function reached(){if(G.botOn||G.clock<=far)return;far=G.clock;try{localStorage.setItem('toll-clock',far)}catch{}}
 let next=1;     // the clock the big button starts
-function choices(){const other=next===1?2:1;$('alt').hidden=far<2;$('alt').textContent='Start on '+CLOCKS[other].name;$('alt').onclick=()=>start(false,other)}
+function choices(){const other=next<far?next+1:1;$('alt').hidden=far<2;$('alt').textContent='Start on '+CLOCKS[other].name;$('alt').onclick=()=>start(false,other)}
 export function start(b,clock=1){G.clock=clock;G.attract=false;G.botOn=b;audio();$('menu').hidden=true;$('hud').hidden=false;G.paused=false;reset();document.activeElement?.blur();if(!b)track(`/event/start-clock-${clock}`,`Start Clock ${clock}`)}
 function menu(t,p,go){$('mt').textContent=t;$('mp').textContent=p;$('how').hidden=true;$('go').textContent=go;choices();if(G.paused)$('alt').hidden=true;$('menu').hidden=false;$('hud').hidden=true}
 export function finish(){

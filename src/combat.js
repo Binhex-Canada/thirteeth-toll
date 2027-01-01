@@ -1,6 +1,7 @@
 // Hits, kills and explosions, the sword and the gun, and everything in flight.
 import {$, sin, cos, abs, min, max, hypot, atan2, random, rnd, clamp, angd, live} from './util.js';
 import {G, tune} from './state.js';
+import {CLOCKS} from './clocks.js';
 import {BR, DK, IV, RD, GL, BL, spark, scrap, beam, ring, kick} from './world.js';
 import {blast, muzzle, motes, often} from './effects.js';
 import {hero} from './hero.js';
@@ -16,24 +17,28 @@ export function hit(e,d,kx,kz,up,how){
     if(e.shield<=0){scrap(e.x+sin(e.a),e.y+1,e.z+cos(e.a),8,[RD,BR],.5,kx,kz);kick(.2,.05);e.st='daze';e.t=1.1}
     return}
   const solid=e.st==='ice';if(solid){d*=2;scrap(e.x,e.y+1,e.z,5,FROST,.35,kx,kz);snd.shatter()}   // frozen through: it breaks
+  const flame=CLOCKS[G.clock].flameSword&&(how==='sword'||how==='edge wave');
+  if(flame){e.burn=max(e.burn||0,2.2);e.burnT=e.burnT??.85;motes(e.x,e.y+1.3,e.z,5,0xff7a22,2.6,.6,2,.32)}
   e.hp-=d;e.flash=.12;e.kx+=kx*f;e.kz+=kz*f;if(!big){e.vy=max(e.vy,up*(G.L.moon?1.5:1));e.y=max(e.y,.02);e.st='walk';e.t=rnd(.4,.8);e.spin=rnd(-6,6);
     if(G.L.freeze&&!solid&&(how==='sword'||how==='edge wave')){e.st='ice';e.t=2.2;motes(e.x,e.y+1.2,e.z,6,0xbfe8ff,1.5,.7,1.5)}}
-  spark(e.x,e.y+1.3,e.z,5,how==='sword'?BL:GL);if(e.hp<=0)kill(e,how);
+  spark(e.x,e.y+1.3,e.z,5,flame?0xff7a22:how==='sword'?BL:GL);if(e.hp<=0)kill(e,how);
 }
 export function kill(e,how){
   if(e.dead)return;e.dead=true;G.kills++;const big=e.k.boss;
   G.combo+=how!==G.lastHow?2:1;G.lastHow=how;G.comboT=3.5;G.score+=e.pts*mult();
   if(e.y>-2)scrap(e.x,e.y+.6,e.z,big?26:7,[IV,BR,RD,DK],big?.9:.42,e.kx,e.kz);
   spark(e.x,e.y+1,e.z,big?40:9,GL,big?16:10,.2);snd.clang();
+  if(CLOCKS[G.clock].fire&&e.burn>0){G.P.ammo=min(6,G.P.ammo+1);spark(G.P.x,G.P.y+1.4,G.P.z,5,0xff8a22,5,.18)}
   if(how==='gun'||big||random()<.06)for(let i=0;i<(big?10:1);i++)G.embers.push({x:e.x+rnd(-.5,.5)*(big?5:1),z:e.z+rnd(-.5,.5)*(big?5:1),y:1,t:9});
   if(e.kind==='censer'&&how!=='self')G.booms.push({x:e.x,z:e.z,r:4,t:.1,d:3});
+  else if(G.L.wildfire&&e.burn>0&&e.y>-1){G.booms.push({x:e.x,z:e.z,r:3.6,t:.08,d:2,fire:true})}
   else if(G.L.powder&&e.y>-1)G.booms.push({x:e.x,z:e.z,r:3.4,t:.12,d:2});
   if(big){kick(.8,.14);blast(e.x,e.z,6);motes(e.x,1.5,e.z,60,GL,9,2,7,.6)}else if(e.gilt)motes(e.x,1.2,e.z,14,GL,5,.6,3)
 }
 export const mult=()=>min(9,1+(G.combo/6|0));
 function boom(b){
   ring(b.x,b.z,b.r,0xffb04a);blast(b.x,b.z,b.r);spark(b.x,.8,b.z,14,0xffb04a,13,.26);spark(b.x,.8,b.z,8,RD,9,.3);snd.boom();kick(.22);
-  for(const e of G.foes){const dx=e.x-b.x,dz=e.z-b.z,d=hypot(dx,dz)||1;if(d<b.r+e.k.r&&e.y<5)hit(e,b.d,dx/d*13,dz/d*13,8,'blast')}
+  for(const e of G.foes){const dx=e.x-b.x,dz=e.z-b.z,d=hypot(dx,dz)||1;if(d<b.r+e.k.r&&e.y<5){if(b.fire)e.burn=max(e.burn||0,3.2);hit(e,b.d,dx/d*13,dz/d*13,8,'blast')}}
   if(b.hurt){const dx=G.P.x-b.x,dz=G.P.z-b.z,d=hypot(dx,dz)||1;if(d<b.r&&G.P.y<3)harm(b.hurt,dx/d*14,dz/d*14)}
 }
 export function harm(d,kx=0,kz=0,force){

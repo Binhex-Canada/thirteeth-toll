@@ -13,8 +13,8 @@ document.body.append(stats.dom);
 const tools={
   copy(){const diff=Object.entries(tune).filter(([k,v])=>v!==usual[k]).map(([k,v])=>k+': '+v).join(', ')||'nothing changed';
     navigator.clipboard?.writeText(diff).then(()=>say('Copied'),()=>prompt('Your changes',diff))},
-  /* From the first clock this plays the break and the fall, too */
-  other(){if(G.shift||G.over||G.paused)return;if(G.attract)start(false,G.clock===1?2:1);else if(G.clock===1){G.toll=13;nextToll()}else start(G.botOn,1)},
+  /* Advance through the clocks; from earlier clocks this plays the break and the fall, too */
+  other(){if(G.shift||G.over||G.paused)return;if(G.attract)start(false,G.clock<3?G.clock+1:1);else if(G.clock<3){G.toll=13;nextToll()}else start(G.botOn,1)},
   reset(){Object.assign(tune,usual);gui.controllersRecursive().forEach(c=>c.updateDisplay())},
 };
 const copy=gui.add(tools,'copy').name('Copy my changes');gui.add(tools,'reset').name('Back to normal');

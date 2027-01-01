@@ -8,6 +8,7 @@ export const G={
   clock:1,toll:0,tt:0,           // which clock, which toll of it, and the seconds left in that
   shift:0,                       // seconds since the clock broke, while you fall to the next; 0 the rest of the time
   ice:[],iceT:0,                 // falling blocks of ice, and the seconds to the next
+  fires:[],fireT:0,dashFires:[],   // erupting fire craters and blazing dash trail on the fire clock
   score:0,kills:0,combo:0,comboT:0,lastHow:'',
   spawnT:0,stop:0,shake:0,time:0,
   attract:true,                  // the bot playing behind the title screen

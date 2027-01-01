@@ -12,7 +12,7 @@ on to the next.
 
 ## Play it (no install needed)
 
-Download **`The-Thirteenth-Toll-v0.1.2-offline.zip`** from [Releases](../../releases/latest), unzip it, and
+Download **`The-Thirteenth-Toll-v0.1.3-offline.zip`** from [Releases](../../releases/latest), unzip it, and
 double-click **`index.html`**. Everything (code, styles, and fonts) is packed into that single HTML
 file, so it opens and plays straight from your computer in any modern browser on Mac, Windows, or Linux.
 
@@ -61,6 +61,7 @@ Once you've reached a clock you can start from it on the title screen.
 |---|---|
 | 1. The Brass Clock | One hand sweeps round. The boss is the abbot |
 | 2. The Frozen Clock | The floor slides. A second, shorter hand turns the other way. Blocks of ice fall on the red marks and shatter, hurting anyone under them, enemies too. New laws: Hailstorm, Deep freeze, Quick hands. The boss is the abbess |
+| 3. The Fire Clock | Two faster counter-rotating hands. Your sword burns with flame, erupting magma craters burst on the red marks, dashing leaves a blazing ember trail, and killing a burning enemy loads +1 shot into your gun. New laws: Inferno, Scorched edge, Wildfire. The boss is the Ashen Archon |
 
 To add another, add it to the list in `src/clocks.js`.
 
@@ -77,6 +78,9 @@ Red marks on the floor show where an attack will land, and fill up as it gets cl
 | Warden | 4 | Shield blocks hits from the front until it breaks; shoves you back |
 | Ringer | 5 | Keeps its distance and rings out shockwaves: dash through them |
 | Skater | 1, frozen clock only | Circles you at speed, then cuts straight through |
+| Cinder | 1, fire clock only | Fast twin-blade obsidian knight that leaps at you |
+| Pyromancer | 2, fire clock only | Calls erupting magma craters beneath you |
+| Ashen Archon | 4, 7, 10, 13, fire clock | Flame slam, a ring of erupting craters, shockwaves, a ring of bolts |
 | Abbess | 4, 7, 10, 13, frozen clock | Staff slam, a ring of falling ice, a ring of bolts |
 | Abbot | 4, 7, 10, 13 | Hammer slam, shockwave, a ring of bolts; faster below half health |
 

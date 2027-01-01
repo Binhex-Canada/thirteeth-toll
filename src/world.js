@@ -145,6 +145,7 @@ function build(c){
     ...[...Array(65)].map((_,i)=>{const a=(i+.5)/65*2*PI;return[box(1.1,.8,.9),c.metal,[sin(a)*(R+.55),-.6,cos(a)*(R+.55)],[0,a,0]]}),                 // cogs round the rim
     ...[...Array(13)].flatMap((_,i)=>[[cyl(.2,.32,.8,6),c.dark,at(i,R+.1,.3)],[cyl(.3,.24,.14,6),c.metal,at(i,R+.1,.72)],[new T.OctahedronGeometry(.24),[c.lamp,2.6],at(i,R+.1,1.05)]]),   // a lamp at each hour
     ...(frozen?[...Array(39)].flatMap((_,i)=>{const h=1+(i*7%5)*.45,a=i/3-.5;return i%3===1?[]:[[cone(.34,h,5),[0xbfe6ff,.8],at(a,R+.35,h/2-.2),[.12*(i%5-2),i,.1*(i%3-1)]],[cone(.4,h*1.8,5),[0xa4d4f4,.7],at(a,R+.6,-1-h*.9),[PI,0,0]]]}):[]),   // icicles, up and down
+    ...(c.fire?[...Array(26)].flatMap((_,i)=>{const h=1.2+(i*5%4)*.55,a=i/2-.25;return i%2?[]:[[cone(.46,h,5),[0x2a0c0c,.9],at(a,R+.35,h/2-.2),[.12*(i%3-1),i,.1*(i%5-2)]],[cone(.18,h*.55,4),[0xff7a22,2.2],at(a,R+.38,h*.65-.1)]]}):[]),   // volcanic ember spikes
   ],0),lam);
   const p=[];
   for(let i=0;i<46;i++){ // spires rising out of the haze
@@ -227,7 +228,7 @@ export function stepEffects(dt,g){
 
 /* ---------- the clock hands ---------- */
 /* Each hand of this clock: its angle, which way it turns (1 is clockwise) and how far it reaches */
-export function handsNow(){const t=(G.toll-1+(1-G.tt/TOLL))*2*PI*(G.L.quick?2:1);return CLOCKS[G.clock].hands.map(h=>({...h,a:t*h.dir}))}
+export function handsNow(){const t=(G.toll-1+(1-G.tt/TOLL))*2*PI*(G.L.quick?2:1);return CLOCKS[G.clock].hands.map(h=>({...h,a:t*h.dir*(h.sp||1)}))}
 /* The hand touching `o`, if one is. `push` is the way it shoves, `out` along it */
 export function handHit(o){
   const r=hypot(o.x,o.z);if(r<2||o.y>1||o.y<-.5)return null;

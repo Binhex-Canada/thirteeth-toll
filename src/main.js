@@ -6,6 +6,7 @@ import {stepFoes} from './enemies.js';
 import {stepHero} from './hero.js';
 import {reset, nextToll, stepShift} from './laws.js';
 import {stepIce} from './ice.js';
+import {stepFire} from './fire.js';
 import {CLOCKS} from './clocks.js';
 import {stepShots} from './combat.js';
 import {draw} from './draw.js';
@@ -18,8 +19,8 @@ function step(dt){
   if(G.shift){stepShift(dt);stepEffects(dt,32);G.shake=max(0,G.shake-dt*2.4);return}
   G.tt-=dt;if(G.tt<=0&&!G.over){nextToll();if(G.shift)return}if(!G.running)return;
   if(!G.over)stepHero(dt);
-  const g=G.L.moon?8:32,slow=(G.L.slow?.5:1)*tune.foeSpeed;
-  stepFoes(dt,g,slow);stepShots(dt,slow);stepIce(dt,slow);stepEffects(dt,g);
+  const g=G.L.moon?8:32,slow=(G.L.slow?.5:1)*(CLOCKS[G.clock].pace||1)*tune.foeSpeed;
+  stepFoes(dt,g,slow);stepShots(dt,slow);stepIce(dt,slow);stepFire(dt,slow);stepEffects(dt,g);
   G.comboT-=dt;if(G.comboT<=0)G.combo=0;G.shake=max(0,G.shake-dt*2.4);
 }
 

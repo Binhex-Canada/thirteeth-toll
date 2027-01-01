@@ -12,8 +12,8 @@ export function bot(){
     if((e.kind==='censer'||e.k.boss)&&e.st==='wind'){inp.dir+=PI;inp.mag=1;inp.d=d<4}}
   if(G.P.hp<60&&G.embers.length){const m=G.embers.reduce((a,b)=>hypot(a.x-G.P.x,a.z-G.P.z)<hypot(b.x-G.P.x,b.z-G.P.z)?a:b);inp.dir=atan2(m.x-G.P.x,m.z-G.P.z);inp.mag=1}
   if(r>19){inp.dir=atan2(-G.P.x,-G.P.z);inp.mag=1}
-  // out from under falling ice, and away from the hands
-  for(const b of G.ice){const dx=G.P.x-b.x,dz=G.P.z-b.z,d=hypot(dx,dz);if(d<b.r+.7&&b.t<.8){inp.dir=d>.1?atan2(dx,dz):inp.dir;if(hypot(G.P.x,G.P.z)>18)inp.dir=atan2(-G.P.x,-G.P.z);inp.mag=1;if(b.t<.3&&d<b.r)inp.d=true}}
+  // out from under falling ice, erupting fire, and away from the hands
+  for(const b of [...G.ice,...G.fires]){const dx=G.P.x-b.x,dz=G.P.z-b.z,d=hypot(dx,dz);if(d<b.r+.7&&b.t<.8){inp.dir=d>.1?atan2(dx,dz):inp.dir;if(hypot(G.P.x,G.P.z)>18)inp.dir=atan2(-G.P.x,-G.P.z);inp.mag=1;if(b.t<.3&&d<b.r)inp.d=true}}
   for(const h of handsNow()){const g=angd(atan2(G.P.x,-G.P.z),h.a)*h.dir;if(g>0&&g*r<2.8&&r>2&&r<h.reach+1){inp.dir=atan2(-cos(h.a)*h.dir,-sin(h.a)*h.dir);inp.mag=1;if(g*r<2.0)inp.j=true;if(g*r<1.4&&G.P.y<.8)inp.d=true}}
   // get out of a charge's way, and dash through shockwaves
   for(const c of G.foes)if(c.atk==='charge'&&(c.st==='wind'||c.st==='charge')){const dx=G.P.x-c.x,dz=G.P.z-c.z,d=hypot(dx,dz),off=angd(atan2(dx,dz),c.a);

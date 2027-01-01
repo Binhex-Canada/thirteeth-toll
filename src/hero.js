@@ -38,7 +38,7 @@ export function stepHero(dt){
   if(inp.j)jump();if(inp.d)dash();if(inp.g)shoot();if(inp.s)slash();
   if(G.P.sw>0){swing();G.P.sw-=dt}
   const sp=G.P.sw>0?tune.swing:tune.run,tx=G.P.falling?0:sin(inp.dir)*inp.mag*sp,tz=G.P.falling?0:cos(inp.dir)*inp.mag*sp,ice=CLOCKS[G.clock].slip*tune.slip,f=1-Math.exp(-(inp.mag>.1?tune.accel*(1-.6*ice):tune.stop*(1-.88*ice))*dt);G.P.vx+=(tx-G.P.vx)*f;G.P.vz+=(tz-G.P.vz)*f;
-  if(G.P.dash>0){G.P.x+=sin(G.P.da)*tune.dash*dt;G.P.z+=cos(G.P.da)*tune.dash*dt;spark(G.P.x,1,G.P.z,1,BL,1,.3);motes(G.P.x,1.1,G.P.z,1,BL,.6,.4,.3,.5)}else{G.P.x+=G.P.vx*dt;G.P.z+=G.P.vz*dt}
+  if(G.P.dash>0){G.P.x+=sin(G.P.da)*tune.dash*dt;G.P.z+=cos(G.P.da)*tune.dash*dt;const fl=CLOCKS[G.clock].fire;spark(G.P.x,1,G.P.z,1,fl?0xff7a22:BL,1,.3);motes(G.P.x,1.1,G.P.z,1,fl?0xff8a22:BL,.6,.4,.3,.5);if(fl&&(G.P.dfT=(G.P.dfT||0)-dt)<=0){G.P.dfT=.045;G.dashFires.push({x:G.P.x,z:G.P.z,t:1.5})}}else{G.P.x+=G.P.vx*dt;G.P.z+=G.P.vz*dt}
   G.P.x+=G.P.kx*dt;G.P.z+=G.P.kz*dt;const d=Math.exp(-8*dt);G.P.kx*=d;G.P.kz*=d;
   if(G.P.sw<=0&&G.P.gT<.1){if(inp.mag>.1)G.P.a+=clamp(angd(inp.dir,G.P.a),-16*dt,16*dt);else if(inp.aim!==null)G.P.a=inp.aim}
   G.P.walk+=hypot(G.P.vx,G.P.vz)*dt*1.5;

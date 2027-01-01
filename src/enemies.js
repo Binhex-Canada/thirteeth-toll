@@ -4,6 +4,7 @@ import {sin, cos, abs, min, max, PI, hypot, atan2, random, rnd, clamp, angd} fro
 import {G, tune} from './state.js';
 import {CLOCKS} from './clocks.js';
 import {drop} from './ice.js';
+import {erupt} from './fire.js';
 import {R, merge, box, cyl, cone, lam, BR, DK, IV, RD, GL, inst, stars, scrap, spark, ring, kick, handHit} from './world.js';
 import {dust, motes} from './effects.js';
 import {snd} from './audio.js';
@@ -56,6 +57,29 @@ export const KIND={
     [cone(.16,.9,5),0x9ccdf0,[0,2.6,-.1],[-.3,0,0]],[cone(.1,.5,5),0x9ccdf0,[-.24,2.4,-.1],[-.3,0,.4]],[cone(.1,.5,5),0x9ccdf0,[.24,2.4,-.1],[-.3,0,-.4]],[cone(.14,.55,4),0xbfe4ff,[-.56,1.65,0],[0,0,.6]],[cone(.14,.55,4),0xbfe4ff,[.56,1.65,0],[0,0,-.6]],[box(.16,.9,.06),0x2c4f7a,[-.2,1.1,-.45],[.7,0,.1]],[box(.16,.9,.06),0x2c4f7a,[.2,1.1,-.45],[.7,0,-.1]]],
     arm:[[cone(.14,1.7,4),0xe6f7ff,[.72,0,.9],[PI/2,0,0]],[cone(.14,1.7,4),0xe6f7ff,[-.72,0,.9],[PI/2,0,0]],[box(.24,.24,.5),0x2c4f7a,[.72,0,.1]],[box(.24,.24,.5),0x2c4f7a,[-.72,0,.1]],[box(.04,.05,1.3),[0x8ff0ff,2],[.72,.1,.8]],[box(.04,.05,1.3),[0x8ff0ff,2],[-.72,.1,.8]]],armY:1.35,
     leg:[[box(.24,.7,.28),0x2c4f7a,[0,-.35,0]],[box(.07,.18,.95),[0xd8f6ff,1.15],[0,-.8,.1]]],hip:[.24,.9]},
+  /* The fire clock's fast rusher: obsidian knight with blazing twin blades */
+  cinder:{hp:4,sp:6.8,r:.78,pts:28,wind:.44,reach:2.9,dmg:13,geo:[
+    [box(.92,.96,.68),0x2a1010,[0,1.32,0]],[box(.56,.46,.14),[0xff7a22,2.1],[0,1.4,.36]],[box(.96,.18,.74),BR,[0,.92,0]],[box(.54,.55,.1),0xa82218,[0,.64,.35],[.14,0,0]],
+    [cyl(.34,.42,.56,7),0x3a1414,[0,2.08,0]],[box(.5,.1,.16),[0xffc23a,2.5],[0,2.14,.33]],[cone(.18,.8,5),[0xff7a22,1.9],[-.24,2.62,-.06],[-.2,0,.35]],[cone(.18,.8,5),[0xff7a22,1.9],[.24,2.62,-.06],[-.2,0,-.35]],[cone(.16,.95,5),[0xffe066,1.6],[0,2.7,-.12],[-.25,0,0]],
+    [ball(.38),0x3a1414,[-.65,1.68,0]],[ball(.38),0x3a1414,[.65,1.68,0]],...wkey(1.4,-.36,.95)],
+    arm:[[box(.18,.18,.85),0x2a1010,[.72,0,.4]],[box(.1,.32,1.75),[0xff7a22,1.9],[.72,.04,1.6]],[box(.12,.12,1.65),[0xffe066,2.2],[.72,-.08,1.55]],[box(.18,.18,.85),0x2a1010,[-.72,0,.4]],[box(.1,.32,1.75),[0xff7a22,1.9],[-.72,.04,1.6]]],armY:1.4,
+    leg:leg(.32,.8,0x2a1010,0xd85a1c),hip:[.28,.82]},
+  /* The fire clock's ranged caster: calls erupting magma craters beneath you */
+  pyromancer:{hp:4,sp:3.5,r:.78,pts:32,wind:.84,reach:13,dmg:12,geo:[
+    [cone(.86,2,8),0x7a1c14,[0,1,0]],[cyl(.9,.94,.16,8),0xd86a22,[0,.1,0]],[box(.38,1.15,.1),[0xff7a22,1.8],[0,.9,.56],[-.32,0,0]],
+    [cyl(.36,.62,.52,8),0x2e0e0e,[0,1.68,0]],[cyl(.3,.36,.52,8),0x2a1010,[0,2.06,0]],[cone(.58,1.15,7),0x9c2614,[0,2.62,-.06],[-.2,0,0]],
+    [box(.12,.12,.14),[0xffe066,2.5],[-.12,2.1,.28]],[box(.12,.12,.14),[0xffe066,2.5],[.12,2.1,.28]],[new T.OctahedronGeometry(.22),[0xff7a22,2.4],[0,3.2,-.08]]],
+    arm:[[cyl(.09,.09,1.8,6),0x2a1010,[.62,.25,.75],[.15,0,0]],[new T.OctahedronGeometry(.34),[0xffb838,2.3],[.62,1.25,.88]],[cyl(.26,.34,.22,7),BR,[.62,.98,.84]]],armY:1.5,
+    leg:leg(.26,.55,0x2a1010,BR),hip:[.28,.55]},
+  /* The fire clock's boss: The Ashen Archon */
+  archon:{boss:true,hp:46,sp:3.25,r:2.0,pts:500,wind:.85,reach:5.6,dmg:20,geo:[
+    [cyl(1.15,2.15,3.5,10),0x2e1010,[0,2.35,0]],[cyl(2.1,2.25,.32,10),0xd86a22,[0,.72,0]],[cyl(1.42,1.52,.22,10),BR,[0,2.7,0]],[cyl(1.2,1.34,.2,10),0xff7a22,[0,3.95,0]],
+    [box(1.15,2.8,.28),0x9c2214,[0,2.15,1.58],[-.16,0,0]],[new T.OctahedronGeometry(.5),[0xffa022,2.4],[0,2.85,1.62]],
+    [cyl(.95,1.35,1.2,10),0x3a1414,[0,4.55,0]],[cyl(.75,.85,1.15,9),0x240a0a,[0,5.45,0]],[box(.42,.16,.24),[0xffd04a,2.6],[-.32,5.5,.66]],[box(.42,.16,.24),[0xffd04a,2.6],[.32,5.5,.66]],
+    ...[-2,-1,0,1,2].map(i=>[cone(.26,2.1-abs(i)*.28,5),[i%2?0xff7a22:0xffe066,1.8],[i*.32,6.7-abs(i)*.16,-.08],[0,0,-i*.22]]),
+    [ball(1.05,8,6),0x3a1414,[-1.85,3.9,0]],[ball(1.05,8,6),0x3a1414,[1.85,3.9,0]],[cone(.36,1.6,5),[0xff7a22,1.7],[-2.25,5.0,0],[0,0,.52]],[cone(.36,1.6,5),[0xff7a22,1.7],[2.25,5.0,0],[0,0,-.52]],...wkey(2.6,-1.65,2.4)],
+    arm:[[box(.5,.5,2.8),0x2a1010,[1.9,0,1.3]],[box(.22,.56,4.8),[0xff6a18,1.9],[1.9,.15,3.4]],[box(.14,.26,4.6),[0xffe066,2.3],[1.9,.15,3.4]],[box(.95,.28,.32),BR,[1.9,.15,1.1]],[box(.5,.5,2.1),0x2a1010,[-1.9,-.5,.9]],[new T.OctahedronGeometry(.7),[0xff8a22,1.8],[-1.9,-.5,2.1]]],armY:3.5,
+    leg:leg(.88,1.02,0x2a1010,0xd86a22),hip:[.92,1.04]},
   /* The frozen clock's boss: calls the ice down */
   abbess:{boss:true,hp:32,sp:2.9,r:1.9,pts:400,wind:.95,reach:5.2,dmg:17,geo:[
     [cyl(1,2.1,3.4,9),0x2f5488,[0,2.2,0]],[cyl(2.05,2.2,.3,9),0xbfe4ff,[0,.65,0]],[cyl(1.35,1.45,.2,9),0xbfe4ff,[0,2.6,0]],[cyl(1.1,1.25,.18,9),0xe6f7ff,[0,3.85,0]],[box(1,2.7,.24),0xe6f7ff,[0,2.1,1.5],[-.2,0,0]],[new T.OctahedronGeometry(.42),[0x74dcff,2.2],[0,3,1.35]],
@@ -79,20 +103,24 @@ for(const k in KIND){const K=KIND[k],{boss}=K,n=boss?4:60,parts={b:merge(K.geo),
 
 /* No two quite alike: a little paint and size, and now and then a gilded one, tougher and worth more */
 const PAINT=[[1,1,1],[1.06,.94,.84],[.86,.9,1.02],[.94,1,.9],[.8,.76,.8]].map(c=>new T.Color(...c)), GILT=new T.Color(1.5,1.12,.5),
-  RIME=[[.82,.94,1.1],[.72,.88,1.15],[.9,1,1.12],[.7,.8,1.02],[.86,.9,1.08]].map(c=>new T.Color(...c));     // the frozen clock's, dusted with frost
+  RIME=[[.82,.94,1.1],[.72,.88,1.15],[.9,1,1.12],[.7,.8,1.02],[.86,.9,1.08]].map(c=>new T.Color(...c)),     // the frozen clock's, dusted with frost
+  CHAR=[[1.05,.72,.58],[.9,.65,.55],[1.1,.8,.65],[.85,.62,.52]].map(c=>new T.Color(...c));     // the fire clock's, scorched with ash
 
 /* ---------- behaviour ---------- */
 /* Who turns up, from which toll, how often, and how many at once */
-const ARRIVALS=[['squire',1,5,40],['arbalest',2,1.8,9],['censer',2,1.8,9],['lancer',3,1.5,5],['warden',4,1.1,4],['ringer',5,.9,3]], COLD=[...ARRIVALS,['skater',3,2,5]];
+const ARRIVALS=[['squire',1,5,40],['arbalest',2,1.8,9],['censer',2,1.8,9],['lancer',3,1.5,5],['warden',4,1.1,4],['ringer',5,.9,3]],
+  COLD=[...ARRIVALS,['skater',3,2,5]],
+  FIRE=[['squire',1,3.4,30],['arbalest',2,1.8,9],['censer',2,2.0,10],['lancer',3,1.7,6],['warden',4,1.3,5],['ringer',5,1.1,4],['cinder',1,3.8,9],['pyromancer',2,2.2,6]];
 function arrival(){
-  const c=CLOCKS[G.clock],ok=(c.ice?COLD:ARRIVALS).filter(([k,from,,most])=>G.toll+c.early>=from&&G.foes.filter(e=>e.kind===k).length<most);let r=random()*ok.reduce((s,a)=>s+a[2],0);
+  const c=CLOCKS[G.clock],ok=(c.fire?FIRE:c.ice?COLD:ARRIVALS).filter(([k,from,,most])=>G.toll+c.early>=from&&G.foes.filter(e=>e.kind===k).length<most);let r=random()*ok.reduce((s,a)=>s+a[2],0);
   for(const a of ok)if((r-=a[2])<=0)return a[0];return'squire';
 }
 export function spawn(kind){
   const k=KIND[kind];let a=rnd(0,2*PI),r=rnd(6,20);if(hypot(sin(a)*r-G.P.x,cos(a)*r-G.P.z)<6)a+=PI;
-  const gilt=!k.boss&&G.toll>=5&&random()<.08;
+  const c=CLOCKS[G.clock],gilt=!k.boss&&(c.fire?G.toll>=3&&random()<.12:G.toll>=5&&random()<.08);
+  const pal=gilt?GILT:k.boss?PAINT[0]:(c.fire&&kind!=='cinder'&&kind!=='pyromancer'?CHAR:c.ice&&kind!=='skater'?RIME:PAINT)[random()*PAINT.length|0];
   G.foes.push({kind,k,id:random(),x:sin(a)*r,z:cos(a)*r,y:16,vy:-6,kx:0,kz:0,a:0,hp:k.hp*(gilt?2.5:1),pts:k.pts*(gilt?3:1),shield:k.shield||0,gilt,
-    paint:gilt?GILT:k.boss?PAINT[0]:(CLOCKS[G.clock].ice&&kind!=='skater'?RIME:PAINT)[random()*PAINT.length|0],size:gilt?1.25:k.boss?1:rnd(.92,1.08),st:'walk',atk:'',t:rnd(.2,1),flash:0,spin:0,lean:0,handT:0,walk:random()*6,side:random()<.5?-1:1});
+    paint:pal,size:gilt?1.25:k.boss?1:rnd(.92,1.08),st:'walk',atk:'',t:rnd(.2,1),flash:0,spin:0,lean:0,handT:0,walk:random()*6,side:random()<.5?-1:1});
 }
 
 /* What to do next, `d` from its target: [attack, seconds of warning], or nothing yet */
@@ -100,6 +128,11 @@ function choose(e,d){
   const k=e.k,r=random(),late=G.toll+CLOCKS[G.clock].early>=3;
   switch(e.kind){
     case'squire':return d<k.reach?['slash',k.wind]:late&&d>3.5&&d<7.5&&r<.4?['leap',.45]:null;
+    case'cinder':return d<k.reach?['slash',k.wind]:d>3.2&&d<7.8&&r<.55?['leap',.42]:null;
+    case'pyromancer':return d<k.reach?['firefall',k.wind]:null;
+    case'archon':{const tired=e.hp<k.hp/2?.72:1;
+      if(d<k.reach)return r<.45?['slam',k.wind*tired]:r<.78?['firefall',.85*tired]:['toll',1*tired];
+      return r<.45?['firefall',.95*tired]:r<.78?['volley',1.05*tired]:['toll',1*tired]}
     case'arbalest':return d<k.reach?(G.toll+CLOCKS[G.clock].early>=4&&r<.35?['fan',.95]:['shot',k.wind]):null;
     case'skater':return d<k.reach&&d>2?['charge',k.wind]:null;
     case'abbess':{const tired=e.hp<k.hp/2?.75:1;
@@ -135,6 +168,8 @@ const ATTACK={
   volley(e){const n=e.hp<e.k.hp/2?16:12;for(let i=0;i<n;i++)bolt(e,e.a+i/n*2*PI,9);kick(.2);snd.gun()},
   /* Ice all round you: get out through a gap */
   icefall(e){const n=e.hp<e.k.hp/2?7:5,a=rnd(0,6);drop(G.P.x,G.P.z,1);for(let i=0;i<n;i++)drop(G.P.x+sin(a+i/n*2*PI)*4.6,G.P.z+cos(a+i/n*2*PI)*4.6,1.15+i*.09);snd.chime();kick(.2);motes(e.x,5,e.z,16,0xbfe8ff,6,1.5,3)},
+  /* Fire craters erupting under you (pyromancer single/pair, archon ring!) */
+  firefall(e){if(e.k.boss){const n=e.hp<e.k.hp/2?8:6,a=rnd(0,6);erupt(G.P.x,G.P.z,.9);for(let i=0;i<n;i++)erupt(G.P.x+sin(a+i/n*2*PI)*4.6,G.P.z+cos(a+i/n*2*PI)*4.6,1.05+i*.08);snd.chime();kick(.22);motes(e.x,5,e.z,18,0xff7a22,6,1.6,3.2)}else{const px=G.P.x+G.P.vx*.35,pz=G.P.z+G.P.vz*.35;erupt(px,pz,1,.95);if(G.toll>=6){const a=rnd(0,2*PI);erupt(px+sin(a)*2.7,pz+cos(a)*2.7,1.18,.85)}motes(e.x,2,e.z,7,0xff7a22,3,.6,2)}},
   slam(e){
     const x=e.x+sin(e.a)*3,z=e.z+cos(e.a)*3;ring(x,z,5,RD,.45);kick(.5);snd.boom();dust(x,z,9,2.2);scrap(x,0,z,6,[0x633a54],.4);
     if(hypot(G.P.x-x,G.P.z-z)<4.6&&G.P.y<1.5)harm(e.k.dmg,sin(e.a)*18,cos(e.a)*18);
@@ -164,6 +199,7 @@ export function stepFoes(dt,g,slow){
   // foes
   for(const e of G.foes){
     e.flash-=dt;e.handT-=dt;const big=e.k.boss;
+    if(e.burn>0){e.burn-=dt;if((e.burnT=(e.burnT??.8)-dt)<=0){e.burnT=G.L.scorch?.48:.95;hit(e,1,0,0,0,'flame')}}
     const air=e.y>0||hypot(e.x,e.z)>R;
     if(air){e.vy-=(e.vy>0?g:max(g,G.L.moon?8:32))*dt;e.y+=e.vy*dt;e.lean+=e.spin*dt;
       if(e.st==='leap'){e.x+=e.lx*dt;e.z+=e.lz*dt}
@@ -177,7 +213,7 @@ export function stepFoes(dt,g,slow){
     const dx=q.x-e.x,dz=q.z-e.z,d=hypot(dx,dz)||1,ta=atan2(dx,dz),k=e.k;
     if(e.st==='walk'){
       e.a+=clamp(angd(ta,e.a),-(k.shield?3.2:7)*dt,(k.shield?3.2:7)*dt);e.t-=dt*slow;
-      let v=k.sp*slow,way=e.a;const far=e.kind==='arbalest'||e.kind==='ringer';
+      let v=k.sp*slow,way=e.a;const far=e.kind==='arbalest'||e.kind==='ringer'||e.kind==='pyromancer';
       if(far){if(d<6)v=-v;else if(d<=(e.kind==='ringer'?8:10)){way+=PI/2*e.side;v*=.55}}                       // keep their distance, circling
       else if(e.kind==='skater'){if(d<10)way+=(d<6?1.9:1.3)*e.side;if(random()<.12)dust(e.x,e.z,1,.6)}                      // rings round you
       else if(d<(e.kind==='lancer'?4:k.reach*.75))v=0;

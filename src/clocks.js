@@ -21,4 +21,14 @@ export const CLOCKS=[null,{
     groove:'#0c1a33cc',inlay:'#86b8d8',shine:'#eefaff',star:['#bfe6ff20','#0c1c3830'],num:['#f0fbff','#a9d4ee']},
   hands:[{dir:1,reach:21.4},{dir:-1,reach:14.6}], slip:1, ice:true, crowd:8, early:2, boss:'abbess',
   laws:['giant','powder','endless','chain','civil','wave','hail','freeze','quick'],
+},{
+  name:'The Fire Clock', tip:'Your sword burns with flame, fire erupts on the red marks, and the Ashen Archon waits',
+  sky:0xc24822, dome:[0x42100a,0xe86428,0x2a0806], cloud:[0xd4582a,0xf08438],
+  light:[0xffb078,0x420e08,1.8], sun:[0xffd28a,2.7], edge:[1,.42,.12],
+  metal:0xc86424, dark:0x220c0c, under:0x320e0a, lamp:0xff7a22, window:0xffb838, hand:[0xf07824,0x8a2810,0xffe066], dust:0x6e3a28, ray:[1,.36,.08],
+  spire:[0x3a1414,0x4e1c16,0x2c0e10], roof:0xa82e18,
+  dial:{base:'#1a0808',edge:['#7a2c1c','#5e1e14'],slab:['#3a1412','#441814','#2e0f0e','#4c1c16','#361210'],stain:['#0f04041c','#ff8a3014'],crack:'#ff6e22c8',
+    groove:'#120404dd',inlay:'#d47228',shine:'#ffca6a',star:['#ff622026','#14050538'],num:['#ffd27a','#e06a22']},
+  hands:[{dir:1,reach:21.4,sp:1.12},{dir:-1,reach:19.2,sp:1.22}], slip:0, ice:false, fire:true, flameSword:true, crowd:9.5, early:3, pace:1.08, boss:'archon',
+  laws:['giant','powder','endless','chain','civil','wave','inferno','scorch','wildfire','quick'],
 }];

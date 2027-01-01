@@ -94,7 +94,8 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
 #lic h2{font-size:32px;text-align:center}
 #about p{margin:2px 0;font-size:19px}
 #about button,#lic button{margin-top:18px;min-height:46px;padding:6px 26px;border-radius:4px;background:var(--red);font-size:18px;font-weight:700}
-#about .link{background:none;margin-top:8px;min-height:36px;padding:4px 10px;font-size:15px;font-weight:700;color:var(--brass);text-decoration:underline}
+#about .link{display:inline-block;background:none;margin:0;min-height:36px;padding:6px 10px;font-size:15px;font-weight:700;color:var(--brass);text-decoration:underline;cursor:pointer}
+#about .links{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:8px;flex-wrap:wrap}
 #lic pre{margin:10px 0 0;padding:12px 14px;max-height:52vh;overflow:auto;white-space:pre-wrap;font:500 14px/1.45 "Saira Condensed","Arial Narrow",sans-serif;background:#1a0913;border:1px solid #e3b06255;border-radius:4px;color:var(--cream);user-select:text;-webkit-user-select:text}
 #lic .foot{text-align:center}
 .desk{display:none}
@@ -119,7 +120,10 @@ button:focus-visible{outline:3px solid var(--blade);outline-offset:3px}
   <p id="abv"></p>
   <p id="abm"></p>
   <p style="margin-top:10px;font-size:15px;opacity:.8">Anonymous play counts only. No cookies or personal data.</p>
-  <div><button id="abl" class="link" type="button">MIT License &amp; Notices</button></div>
+  <div class="links">
+    <a class="link" href="https://github.com/Binhex-Canada/thirteeth-toll" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <button id="abl" class="link" type="button">MIT License &amp; Notices</button>
+  </div>
   <button id="abx" type="button">Close</button>
 </dialog>
 

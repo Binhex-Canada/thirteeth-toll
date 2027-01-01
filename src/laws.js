@@ -13,7 +13,8 @@ import {track} from './telemetry.js';
 
 const LAWS={giant:['Giant steel','Your sword is twice as long'],moon:['Moon weight','Whatever you launch floats'],powder:['Powder hour','Everything you kill explodes'],endless:['Endless shot','Your gun never runs dry'],
   chain:['Chained lightning','Gunshots leap between enemies'],civil:['Civil war','They have turned on each other'],slow:['Cold oil','They slow down, but more arrive'],wave:['Flying edge','Every swing throws a blade'],
-  hail:['Hailstorm','Far more ice falls'],freeze:['Deep freeze','Your sword freezes them. Hit them again for double'],quick:['Quick hands','The clock hands turn twice as fast']};
+  hail:['Hailstorm','Far more ice falls'],freeze:['Deep freeze','Your sword freezes them. Hit them again for double'],quick:['Quick hands','The clock hands turn twice as fast'],
+  inferno:['Inferno','Far more fire erupts'],scorch:['Scorched edge','Your flame sword burns twice as fast'],wildfire:['Wildfire','Burning enemies explode into flame']};
 const shuffle=a=>{for(let i=a.length;i;){const j=random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const more=()=>G.clock<CLOCKS.length-1;
 
@@ -24,7 +25,7 @@ export function reset(){
 }
 /* An empty clock, before its first toll */
 function arrive(){
-  G.shift=0;G.foes=[];G.bolts=[];G.embers=[];G.beams=[];G.booms=[];G.waves=[];G.ice=[];G.spawnT=.3;G.iceT=3;G.toll=0;G.tt=0;G.L={};
+  G.shift=0;G.foes=[];G.bolts=[];G.embers=[];G.beams=[];G.booms=[];G.waves=[];G.ice=[];G.fires=[];G.dashFires=[];G.spawnT=.3;G.iceT=3;G.fireT=2.4;G.toll=0;G.tt=0;G.L={};
   const k=CLOCKS[G.clock].laws;G.order=[...shuffle([...k]),...shuffle([...k])].slice(0,12);dress();
 }
 export function nextToll(){
@@ -47,7 +48,7 @@ export const FALL=.55, SWAP=1.7, READY=4.6;
 function breakClock(){
   if(!G.botOn)track(`/event/clear-clock-${G.clock}`,`Cleared Clock ${G.clock}`);
   G.shift=1e-6;G.tt=0;G.toll=13;G.L={};$('ln').textContent=$('lt').textContent='';
-  for(const e of G.foes)scrap(e.x,e.y+.8,e.z,4,[IV,BR,RD],.5);G.foes=[];G.bolts=[];G.booms=[];G.waves=[];G.embers=[];G.beams=[];G.ice=[];
+  for(const e of G.foes)scrap(e.x,e.y+.8,e.z,4,[IV,BR,RD],.5);G.foes=[];G.bolts=[];G.booms=[];G.waves=[];G.embers=[];G.beams=[];G.ice=[];G.fires=[];G.dashFires=[];
   G.P.kx=G.P.kz=G.P.sw=G.P.dash=0;G.P.inv=9;
   banner('The clock breaks','');snd.bell();snd.boom();blast(0,0,7);halo(12,40,BL);kick(1,.12);
 }
